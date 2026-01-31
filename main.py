@@ -324,6 +324,8 @@ class AtollGUI:
 
             left_hex_y = self.hex_positions[diag_hexes[0]][1]
             right_hex_y = self.hex_positions[diag_hexes[-1]][1]
+            # print(f"Row {row_num}: {diag_hexes}")
+            # print(f'Left hex y: {left_hex_y}, right hex y: {right_hex_y}')
 
             offset_y = HEX_RADIUS * 0.3
 
@@ -399,11 +401,74 @@ class AtollGUI:
 
         pygame.display.flip()
 
+    def _get_field_label(self, q: int, r: int) -> str:
+        """Convert axial coordinates (q, r) to field label (e.g., 'D3', 'E5')"""
+        # Get all inner hexes (non-island positions)
+        inner_hexes = [pos for pos in self.game.valid_positions if pos not in self.game.island_positions]
+        if not inner_hexes:
+            return "?"
+
+        # Get sorted list of unique q values (columns)
+        qs = sorted(list(set(q_val for q_val, r_val in inner_hexes)))
+
+        # Find column letter
+        if q not in qs:
+            return "?"
+        col_index = qs.index(q)
+        letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        col_letter = letters[col_index % 26]
+
+        # Find row number (diagonal number)
+        s_groups = {}
+        for (q_val, r_val) in inner_hexes:
+            s = q_val + r_val
+            if s not in s_groups:
+                s_groups[s] = []
+            s_groups[s].append((q_val, r_val))
+
+        sorted_s = sorted(s_groups.keys())
+        s = q + r
+
+        if s not in sorted_s:
+            return "?"
+
+        row_num = sorted_s.index(s) + 1
+
+        return f"{col_letter}{row_num}"
+
     def handle_click(self, pos: Tuple[int, int]) -> bool:
         if self.game.game_over:
             return False
 
         hex_pos = self._pixel_to_hex(pos[0], pos[1])
+
+        # DEBUG: Print click information
+        if hex_pos:
+            q, r = hex_pos
+            field_label = self._get_field_label(q, r)
+
+            # Determine status
+            if (q, r) in self.game.island_positions:
+                status = "ostrvo"
+                valid = False
+            elif self.game.board.get((q, r)) == Player.EMPTY:
+                status = "prazno"
+                valid = self.game.is_valid_move(q, r)
+            elif self.game.board.get((q, r)) == Player.GREEN:
+                status = "zauzeto (GREEN)"
+                valid = False
+            elif self.game.board.get((q, r)) == Player.RED:
+                status = "zauzeto (RED)"
+                valid = False
+            else:
+                status = "nepoznato"
+                valid = False
+
+            valid_text = "DA" if valid else "NE"
+            print(f"Klik na poziciju: (q={q}, r={r}) | Polje: {field_label} | Status: {status} | Validan potez: {valid_text}")
+        else:
+            print("Klik van table")
+
         if hex_pos and self.game.is_valid_move(hex_pos[0], hex_pos[1]):
             return self.game.make_move(hex_pos[0], hex_pos[1])
         self.selected_hex = hex_pos
