@@ -1,0 +1,17 @@
+# Dimenzije prozora i pozicija centra table
+WINDOW_WIDTH = 1100
+WINDOW_HEIGHT = 950
+BOARD_CENTER_X = 550
+BOARD_CENTER_Y = 500
+
+# Boje
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+LIGHT_GRAY = (220, 220, 220)
+DARK_GRAY = (100, 100, 100)
+GREEN = (50, 150, 50)
+RED = (220, 30, 60)
+BLUE = (70, 130, 180)
+CREAM = (245, 245, 220)
+PURPLE = (128, 0, 128)
+GOLD = (255, 215, 0)
