@@ -69,7 +69,7 @@ class AtollGame:
         island_candidates = [pos for pos in raw_ring if pos not in corners]
 
         island_len = self.island_length
-        colors = [Player.GREEN, Player.RED]
+        colors = [Player.RED, Player.GREEN]
         current_island_nodes = []
 
         for i, pos in enumerate(island_candidates):
@@ -152,17 +152,23 @@ class AtollGame:
         components = self.get_connected_components(player)
 
         for comp in components:
-            connected_island_indices = {
+            connected_island_indices = sorted(list({
                 self.island_map[pos] for pos in comp if pos in self.island_map
-            }
-            if len(connected_island_indices) < 2:
-                continue
+            }))
 
-            indices_list = list(connected_island_indices)
-            for i in range(len(indices_list)):
-                for j in range(i + 1, len(indices_list)):
-                    if self._check_path_score(indices_list[i], indices_list[j]):
-                        return True
+            if len(connected_island_indices) >= 2:
+                gaps = []
+                for i in range(1, len(connected_island_indices)):
+                    gaps.append(connected_island_indices[i] - connected_island_indices[i - 1])
+
+                gaps.append(self.num_islands - connected_island_indices[-1] + connected_island_indices[0])
+
+                max_gap = max(gaps)
+                score = self.num_islands - max_gap + 1
+
+                if score >= self.min_islands_to_win:
+                    return True
+
         return False
 
     def _check_path_score(self, idx1: int, idx2: int) -> bool:
