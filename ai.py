@@ -209,7 +209,7 @@ class AtollAI:
 
         return (player_control - opponent_control) * 8
 
-    def evaluate_state(self, player: Player) -> float:
+    def evaluate_game(self, player: Player) -> float:
         opponent = Player.RED if player == Player.GREEN else Player.GREEN
         min_to_win = self.game.min_islands_to_win
 
@@ -331,7 +331,7 @@ class AtollAI:
         if not available_moves:
             return None, 0.0
 
-        return (None, self.evaluate_state(ai_player)) if depth == 0 else None
+        return (None, self.evaluate_game(ai_player)) if depth == 0 else None
 
     def _store_tt_entry(self, eval_score: float, depth: int, best_move: Optional[Tuple[int, int]],
                         original_alpha: float, original_beta: float):
